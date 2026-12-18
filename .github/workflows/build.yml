@@ -38,3 +38,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Eslem-Yapi-APK
+          path: build/apk/*.apk
