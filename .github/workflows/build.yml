@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -15,7 +15,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,14 +26,16 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.2'
+          flutter-version: '3.27.4'
           channel: 'stable'
 
       - name: Install Flet and Build APK
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          pip install flet==0.27.6
-          flet build apk --project "eslem_yapi" --product "Eslem Yapi" --verbose
+          pip install --upgrade pip
+          pip install "flet[all]==0.27.6"
+          flet build apk --project "eslem_yapi" --product "Eslem Yapi" --no-rich-output
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
