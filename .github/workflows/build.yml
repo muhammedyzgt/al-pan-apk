@@ -1,45 +1,45 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches: [ "main" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Depoyu İndir (Checkout)
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Python Kurulumu
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Java JDK 17 Kurulumu
+      - name: Setup Java JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Flutter SDK Kurulumu
+      - name: Setup Flutter SDK
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: "3.47.9"
           channel: "stable"
 
-      - name: Flet Kütüphanesini Yükle
+      - name: Build Android APK
         run: |
           python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install flet
+          flutter --version || true
+          yes | flet build apk
 
-      - name: Android APK Derle
-        run: |
-          flet build apk --project "eslem_yapi" --product "Eslem Yapı" --org "com.eslemyapi"
-
-      - name: Oluşan APK Dosyasını Yükle
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: eslem-yapi-apk
+          name: android-apk
           path: build/apk/*.apk
