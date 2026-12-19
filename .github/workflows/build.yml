@@ -23,9 +23,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -34,6 +31,7 @@ jobs:
 
       - name: Install Flet and Build APK
         run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           pip install flet==0.27.6
           flet build apk --project "eslem_yapi" --product "Eslem Yapi" --verbose
 
